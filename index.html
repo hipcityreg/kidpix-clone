@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KidPix Clone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top toolbar */
+        .toolbar-top {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: linear-gradient(180deg, #ff6b6b, #ee5a5a);
+            border-bottom: 4px solid #c0392b;
+            gap: 8px;
+        }
+
+        .toolbar-top h1 {
+            font-size: 1.5rem;
+            color: #fff;
+            text-shadow: 2px 2px 0 #c0392b;
+            margin-right: 20px;
+        }
+
+        .top-btn {
+            padding: 8px 16px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: linear-gradient(180deg, #fff, #ddd);
+            border: 3px solid #999;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 2px 2px 0 #666;
+            transition: transform 0.1s;
+        }
+
+        .top-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .top-btn:active {
+            transform: scale(0.95);
+            box-shadow: 1px 1px 0 #666;
+        }
+
+        .top-btn.danger {
+            background: linear-gradient(180deg, #ff7675, #d63031);
+            color: white;
+            border-color: #c0392b;
+        }
+
+        /* Main area */
+        .main-area {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left toolbar - tools */
+        .toolbar-left {
+            width: 80px;
+            background: linear-gradient(180deg, #74b9ff, #0984e3);
+            border-right: 4px solid #0652DD;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+        }
+
+        .tool-btn {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #0652DD;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #fff, #dfe6e9);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 2px 2px 0 #0652DD;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .tool-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .tool-btn.active {
+            background: linear-gradient(180deg, #ffeaa7, #fdcb6e);
+            border-color: #e17055;
+            box-shadow: inset 2px 2px 4px rgba(0,0,0,0.2);
+            transform: scale(0.95);
+        }
+
+        /* Canvas area */
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: repeating-conic-gradient(#dfe6e9 0% 25%, #b2bec3 0% 50%) 50% / 20px 20px;
+        }
+
+        #canvas {
+            background: white;
+            border: 4px solid #2d3436;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.3);
+            cursor: crosshair;
+        }
+
+        /* Right toolbar - colors & stamps */
+        .toolbar-right {
+            width: 100px;
+            background: linear-gradient(180deg, #a29bfe, #6c5ce7);
+            border-left: 4px solid #5f27cd;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .section-label {
+            color: white;
+            font-size: 0.8rem;
+            text-align: center;
+            text-shadow: 1px 1px 0 #333;
+            font-weight: bold;
+        }
+
+        /* Color palette */
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+        }
+
+        .color-swatch {
+            width: 36px;
+            height: 36px;
+            border: 3px solid #333;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        .color-swatch.active {
+            border-color: #fff;
+            box-shadow: 0 0 0 3px #333;
+        }
+
+        /* Brush sizes */
+        .size-options {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .size-btn {
+            background: white;
+            border: 2px solid #333;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .size-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .size-btn.active {
+            background: #fdcb6e;
+            border-color: #e17055;
+        }
+
+        /* Stamps */
+        .stamp-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+        }
+
+        .stamp-btn {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s;
+        }
+
+        .stamp-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .stamp-btn.active {
+            background: #fdcb6e;
+            border-color: #e17055;
+        }
+
+        /* Bottom toolbar - patterns */
+        .toolbar-bottom {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: linear-gradient(180deg, #00b894, #00a085);
+            border-top: 4px solid #006266;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .pattern-btn {
+            width: 50px;
+            height: 40px;
+            border: 3px solid #006266;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .pattern-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .pattern-btn.active {
+            border-color: #fdcb6e;
+            box-shadow: 0 0 0 2px #fdcb6e;
+        }
+
+        /* Wacky erase animation */
+        .erase-effect {
+            position: fixed;
+            pointer-events: none;
+            font-size: 40px;
+            animation: explode 0.5s ease-out forwards;
+            z-index: 1000;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(0.5) rotate(0deg); opacity: 1; }
+            100% { transform: scale(2) rotate(180deg); opacity: 0; }
+        }
+
+        /* Undo explosion */
+        .undo-explosion {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 100px;
+            animation: bigExplode 0.6s ease-out forwards;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        @keyframes bigExplode {
+            0% { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.5) rotate(180deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(2) rotate(360deg); opacity: 0; }
+        }
+
+        /* Rainbow cursor for rainbow tool */
+        .rainbow-cursor {
+            cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><text y="24" font-size="24">🌈</text></svg>') 16 16, crosshair;
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar-top">
+        <h1>🎨 KidPix!</h1>
+        <button class="top-btn" onclick="undo()">↩️ Oops!</button>
+        <button class="top-btn" onclick="redo()">↪️ Again!</button>
+        <button class="top-btn danger" onclick="clearCanvas()">💥 Kaboom!</button>
+        <button class="top-btn" onclick="saveImage()">💾 Save!</button>
+    </div>
+
+    <div class="main-area">
+        <div class="toolbar-left">
+            <button class="tool-btn active" data-tool="pencil" title="Pencil">✏️</button>
+            <button class="tool-btn" data-tool="brush" title="Brush">🖌️</button>
+            <button class="tool-btn" data-tool="spray" title="Spray">💨</button>
+            <button class="tool-btn" data-tool="rainbow" title="Rainbow">🌈</button>
+            <button class="tool-btn" data-tool="line" title="Line">📏</button>
+            <button class="tool-btn" data-tool="rect" title="Rectangle">⬜</button>
+            <button class="tool-btn" data-tool="circle" title="Circle">⭕</button>
+            <button class="tool-btn" data-tool="fill" title="Fill">🪣</button>
+            <button class="tool-btn" data-tool="eraser" title="Eraser">🧽</button>
+            <button class="tool-btn" data-tool="wackyEraser" title="Wacky Eraser">💣</button>
+            <button class="tool-btn" data-tool="stamp" title="Stamps">⭐</button>
+            <button class="tool-btn" data-tool="text" title="Text">🔤</button>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="900" height="600"></canvas>
+        </div>
+
+        <div class="toolbar-right">
+            <div class="section-label">COLORS</div>
+            <div class="color-palette" id="colorPalette"></div>
+
+            <div class="section-label">SIZE</div>
+            <div class="size-options" id="sizeOptions"></div>
+
+            <div class="section-label">STAMPS</div>
+            <div class="stamp-grid" id="stampGrid"></div>
+        </div>
+    </div>
+
+    <div class="toolbar-bottom">
+        <span class="section-label" style="margin-right: 10px;">PATTERNS:</span>
+        <button class="pattern-btn active" data-pattern="solid" style="background: #333;"></button>
+        <button class="pattern-btn" data-pattern="dots" style="background: radial-gradient(circle, #333 2px, white 2px); background-size: 8px 8px;"></button>
+        <button class="pattern-btn" data-pattern="stripes" style="background: repeating-linear-gradient(45deg, #333, #333 2px, white 2px, white 6px);"></button>
+        <button class="pattern-btn" data-pattern="zigzag" style="background: linear-gradient(135deg, #333 25%, transparent 25%) -10px 0, linear-gradient(225deg, #333 25%, transparent 25%) -10px 0, linear-gradient(315deg, #333 25%, transparent 25%), linear-gradient(45deg, #333 25%, transparent 25%); background-size: 10px 10px; background-color: white;"></button>
+    </div>
+
+    <script>
+        // Audio context for fun sounds
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            switch(type) {
+                case 'draw':
+                    osc.frequency.value = 400 + Math.random() * 200;
+                    osc.type = 'sine';
+                    gain.gain.value = 0.05;
+                    break;
+                case 'click':
+                    osc.frequency.value = 800;
+                    osc.type = 'square';
+                    gain.gain.value = 0.1;
+                    break;
+                case 'erase':
+                    osc.frequency.value = 200;
+                    osc.type = 'sawtooth';
+                    gain.gain.value = 0.1;
+                    break;
+                case 'kaboom':
+                    osc.frequency.value = 100;
+                    osc.type = 'sawtooth';
+                    gain.gain.value = 0.2;
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                    break;
+                case 'stamp':
+                    osc.frequency.value = 600;
+                    osc.type = 'triangle';
+                    gain.gain.value = 0.15;
+                    break;
+            }
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        // Canvas setup
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // State
+        let currentTool = 'pencil';
+        let currentColor = '#000000';
+        let currentSize = 5;
+        let currentPattern = 'solid';
+        let currentStamp = '⭐';
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let startX = 0;
+        let startY = 0;
+
+        // History for undo/redo
+        let history = [];
+        let historyIndex = -1;
+        const maxHistory = 50;
+
+        function saveState() {
+            historyIndex++;
+            history = history.slice(0, historyIndex);
+            history.push(canvas.toDataURL());
+            if (history.length > maxHistory) {
+                history.shift();
+                historyIndex--;
+            }
+        }
+
+        function undo() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                const img = new Image();
+                img.onload = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = history[historyIndex];
+                showUndoExplosion();
+                playSound('kaboom');
+            }
+        }
+
+        function redo() {
+            if (historyIndex < history.length - 1) {
+                historyIndex++;
+                const img = new Image();
+                img.onload = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = history[historyIndex];
+                playSound('click');
+            }
+        }
+
+        function showUndoExplosion() {
+            const explosion = document.createElement('div');
+            explosion.className = 'undo-explosion';
+            explosion.textContent = '💥';
+            document.body.appendChild(explosion);
+            setTimeout(() => explosion.remove(), 600);
+        }
+
+        function clearCanvas() {
+            saveState();
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Multiple explosions
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const explosion = document.createElement('div');
+                    explosion.className = 'undo-explosion';
+                    explosion.style.left = Math.random() * 80 + 10 + '%';
+                    explosion.style.top = Math.random() * 80 + 10 + '%';
+                    explosion.textContent = ['💥', '✨', '🎆', '💫', '🌟'][Math.floor(Math.random() * 5)];
+                    document.body.appendChild(explosion);
+                    setTimeout(() => explosion.remove(), 600);
+                }, i * 50);
+            }
+            playSound('kaboom');
+        }
+
+        function saveImage() {
+            const link = document.createElement('a');
+            link.download = 'kidpix-masterpiece.png';
+            link.href = canvas.toDataURL();
+            link.click();
+            playSound('click');
+        }
+
+        // Colors
+        const colors = [
+            '#000000', '#ffffff', '#ff0000', '#ff6600',
+            '#ffff00', '#00ff00', '#00ffff', '#0000ff',
+            '#ff00ff', '#ff69b4', '#8B4513', '#808080',
+            '#ffd700', '#00ff7f', '#4169e1', '#9400d3'
+        ];
+
+        const colorPalette = document.getElementById('colorPalette');
+        colors.forEach((color, i) => {
+            const swatch = document.createElement('div');
+            swatch.className = 'color-swatch' + (i === 0 ? ' active' : '');
+            swatch.style.background = color;
+            swatch.onclick = () => {
+                document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+                swatch.classList.add('active');
+                currentColor = color;
+                playSound('click');
+            };
+            colorPalette.appendChild(swatch);
+        });
+
+        // Sizes
+        const sizes = [3, 8, 15, 25, 40];
+        const sizeOptions = document.getElementById('sizeOptions');
+        sizes.forEach((size, i) => {
+            const btn = document.createElement('div');
+            btn.className = 'size-btn' + (i === 1 ? ' active' : '');
+            btn.style.width = size + 'px';
+            btn.style.height = size + 'px';
+            btn.onclick = () => {
+                document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSize = size;
+                playSound('click');
+            };
+            sizeOptions.appendChild(btn);
+        });
+        currentSize = sizes[1];
+
+        // Stamps
+        const stamps = ['⭐', '❤️', '🌸', '🦋', '🐱', '🐶', '🌈', '☀️', '🌙', '⚡', '🎈', '🎸', '🚀', '👽', '🤖', '👑'];
+        const stampGrid = document.getElementById('stampGrid');
+        stamps.forEach((stamp, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'stamp-btn' + (i === 0 ? ' active' : '');
+            btn.textContent = stamp;
+            btn.onclick = () => {
+                document.querySelectorAll('.stamp-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentStamp = stamp;
+                currentTool = 'stamp';
+                document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector('[data-tool="stamp"]').classList.add('active');
+                playSound('click');
+            };
+            stampGrid.appendChild(btn);
+        });
+
+        // Tool buttons
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentTool = btn.dataset.tool;
+                canvas.classList.toggle('rainbow-cursor', currentTool === 'rainbow');
+                playSound('click');
+            };
+        });
+
+        // Pattern buttons
+        document.querySelectorAll('.pattern-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.pattern-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentPattern = btn.dataset.pattern;
+                playSound('click');
+            };
+        });
+
+        // Get pattern fill
+        function getPatternStyle() {
+            if (currentPattern === 'solid') return currentColor;
+
+            const patternCanvas = document.createElement('canvas');
+            const pCtx = patternCanvas.getContext('2d');
+            patternCanvas.width = 10;
+            patternCanvas.height = 10;
+
+            pCtx.fillStyle = 'white';
+            pCtx.fillRect(0, 0, 10, 10);
+            pCtx.fillStyle = currentColor;
+
+            switch(currentPattern) {
+                case 'dots':
+                    pCtx.beginPath();
+                    pCtx.arc(5, 5, 2, 0, Math.PI * 2);
+                    pCtx.fill();
+                    break;
+                case 'stripes':
+                    pCtx.lineWidth = 2;
+                    pCtx.strokeStyle = currentColor;
+                    pCtx.beginPath();
+                    pCtx.moveTo(0, 10);
+                    pCtx.lineTo(10, 0);
+                    pCtx.stroke();
+                    break;
+                case 'zigzag':
+                    pCtx.beginPath();
+                    pCtx.moveTo(0, 5);
+                    pCtx.lineTo(5, 0);
+                    pCtx.lineTo(10, 5);
+                    pCtx.lineTo(5, 10);
+                    pCtx.closePath();
+                    pCtx.fill();
+                    break;
+            }
+
+            return ctx.createPattern(patternCanvas, 'repeat');
+        }
+
+        // Rainbow color
+        let rainbowHue = 0;
+        function getRainbowColor() {
+            rainbowHue = (rainbowHue + 5) % 360;
+            return `hsl(${rainbowHue}, 100%, 50%)`;
+        }
+
+        // Drawing functions
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            return { x, y };
+        }
+
+        function startDraw(e) {
+            e.preventDefault();
+            isDrawing = true;
+            const pos = getPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+            startX = pos.x;
+            startY = pos.y;
+
+            if (currentTool === 'stamp') {
+                drawStamp(pos.x, pos.y);
+                saveState();
+            } else if (currentTool === 'fill') {
+                floodFill(Math.floor(pos.x), Math.floor(pos.y), currentColor);
+                saveState();
+            } else if (currentTool === 'text') {
+                const text = prompt('Enter text:');
+                if (text) {
+                    ctx.font = `${currentSize * 3}px Comic Sans MS, cursive`;
+                    ctx.fillStyle = getPatternStyle();
+                    ctx.fillText(text, pos.x, pos.y);
+                    saveState();
+                }
+                isDrawing = false;
+            }
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+
+            switch(currentTool) {
+                case 'pencil':
+                    drawLine(lastX, lastY, pos.x, pos.y, currentColor, currentSize);
+                    break;
+                case 'brush':
+                    drawBrush(pos.x, pos.y);
+                    break;
+                case 'spray':
+                    drawSpray(pos.x, pos.y);
+                    break;
+                case 'rainbow':
+                    drawLine(lastX, lastY, pos.x, pos.y, getRainbowColor(), currentSize);
+                    break;
+                case 'eraser':
+                    drawLine(lastX, lastY, pos.x, pos.y, 'white', currentSize * 2);
+                    break;
+                case 'wackyEraser':
+                    drawWackyErase(pos.x, pos.y);
+                    break;
+                case 'line':
+                case 'rect':
+                case 'circle':
+                    // Preview handled separately
+                    break;
+            }
+
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function endDraw(e) {
+            if (!isDrawing) return;
+            isDrawing = false;
+
+            if (e) {
+                const pos = getPos(e);
+
+                if (currentTool === 'line') {
+                    drawLine(startX, startY, pos.x, pos.y, getPatternStyle(), currentSize);
+                    saveState();
+                } else if (currentTool === 'rect') {
+                    ctx.strokeStyle = getPatternStyle();
+                    ctx.lineWidth = currentSize;
+                    ctx.strokeRect(startX, startY, pos.x - startX, pos.y - startY);
+                    saveState();
+                } else if (currentTool === 'circle') {
+                    const radius = Math.sqrt(Math.pow(pos.x - startX, 2) + Math.pow(pos.y - startY, 2));
+                    ctx.strokeStyle = getPatternStyle();
+                    ctx.lineWidth = currentSize;
+                    ctx.beginPath();
+                    ctx.arc(startX, startY, radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                    saveState();
+                } else if (['pencil', 'brush', 'spray', 'rainbow', 'eraser', 'wackyEraser'].includes(currentTool)) {
+                    saveState();
+                }
+            }
+        }
+
+        function drawLine(x1, y1, x2, y2, color, size) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = size;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+        }
+
+        function drawBrush(x, y) {
+            ctx.fillStyle = getPatternStyle();
+            for (let i = 0; i < 3; i++) {
+                const offsetX = (Math.random() - 0.5) * currentSize;
+                const offsetY = (Math.random() - 0.5) * currentSize;
+                ctx.beginPath();
+                ctx.arc(x + offsetX, y + offsetY, currentSize / 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawSpray(x, y) {
+            ctx.fillStyle = currentColor;
+            for (let i = 0; i < 20; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.random() * currentSize * 2;
+                const sprayX = x + Math.cos(angle) * radius;
+                const sprayY = y + Math.sin(angle) * radius;
+                ctx.fillRect(sprayX, sprayY, 1, 1);
+            }
+        }
+
+        function drawWackyErase(x, y) {
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(x, y, currentSize * 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Add wacky effect
+            const effect = document.createElement('div');
+            effect.className = 'erase-effect';
+            effect.style.left = (x + canvas.getBoundingClientRect().left) + 'px';
+            effect.style.top = (y + canvas.getBoundingClientRect().top) + 'px';
+            effect.textContent = ['💥', '✨', '🌟', '💫'][Math.floor(Math.random() * 4)];
+            document.body.appendChild(effect);
+            setTimeout(() => effect.remove(), 500);
+            playSound('erase');
+        }
+
+        function drawStamp(x, y) {
+            ctx.font = `${currentSize * 4}px serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(currentStamp, x, y);
+            playSound('stamp');
+        }
+
+        // Flood fill algorithm
+        function floodFill(x, y, fillColor) {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            const targetColor = getPixelColor(data, x, y);
+
+            // Parse fill color
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.fillStyle = fillColor;
+            tempCtx.fillRect(0, 0, 1, 1);
+            const fillRgb = tempCtx.getImageData(0, 0, 1, 1).data;
+
+            if (colorsMatch(targetColor, fillRgb)) return;
+
+            const stack = [[x, y]];
+            const visited = new Set();
+
+            while (stack.length > 0) {
+                const [cx, cy] = stack.pop();
+                const key = `${cx},${cy}`;
+
+                if (visited.has(key)) continue;
+                if (cx < 0 || cx >= canvas.width || cy < 0 || cy >= canvas.height) continue;
+
+                const currentColor = getPixelColor(data, cx, cy);
+                if (!colorsMatch(currentColor, targetColor)) continue;
+
+                visited.add(key);
+                setPixelColor(data, cx, cy, fillRgb);
+
+                stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            playSound('click');
+        }
+
+        function getPixelColor(data, x, y) {
+            const i = (y * canvas.width + x) * 4;
+            return [data[i], data[i + 1], data[i + 2], data[i + 3]];
+        }
+
+        function setPixelColor(data, x, y, color) {
+            const i = (y * canvas.width + x) * 4;
+            data[i] = color[0];
+            data[i + 1] = color[1];
+            data[i + 2] = color[2];
+            data[i + 3] = 255;
+        }
+
+        function colorsMatch(c1, c2) {
+            return Math.abs(c1[0] - c2[0]) < 10 &&
+                   Math.abs(c1[1] - c2[1]) < 10 &&
+                   Math.abs(c1[2] - c2[2]) < 10;
+        }
+
+        // Event listeners
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', endDraw);
+        canvas.addEventListener('mouseleave', endDraw);
+
+        canvas.addEventListener('touchstart', startDraw);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', endDraw);
+
+        // Initial state
+        saveState();
+
+        // Resume audio context on user interaction
+        document.addEventListener('click', () => {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
